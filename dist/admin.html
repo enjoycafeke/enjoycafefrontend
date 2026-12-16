@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enjoy Café · Operations</title><link rel="stylesheet" href="/admin.css"></head><body>
 <aside><img src="/brand.jpg" alt="Enjoy Café"><div id="identity"></div><nav id="nav"></nav><button id="logout" hidden>Sign out ↗</button></aside>
-<main><form id="login" hidden><small>ENJOY CAFÉ　/　STAFF</small><h1>Welcome back.</h1><input type="password" autocomplete="current-password" required placeholder="Staff or admin key" aria-label="Staff or admin key"><button>Sign in →</button></form>
+<main><form id="login" hidden><small>ENJOY CAFÉ　/　STAFF</small><h1>Welcome back.</h1><p>Local workspace · Enter your name to label your activity.</p><input type="text" autocomplete="off" minlength="2" maxlength="60" required placeholder="Your name" aria-label="Your name"><button>Open dashboard →</button></form>
 <div id="message" role="alert"></div>
 <div id="workspace" hidden><header><div><small id="clock"></small><h1 id="title"></h1></div><div class="tools"><select id="branch" aria-label="Branch"></select><select id="period" aria-label="Period"><option value="0">All dates</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button id="refresh">↻ Refresh</button></div></header>
 <div id="content"></div></div></main><dialog id="drawer"></dialog><script src="/workflow.js"></script><script src="/operations.js"></script><script src="/admin.js"></script></body></html>

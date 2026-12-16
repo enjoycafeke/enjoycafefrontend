@@ -1,12 +1,8 @@
 # Enjoy Café • Staff operations
 
-## Updating from version 12 or 13
+## Local dashboard
 
-Stop the server and back up the entire private folder first. Extract the archive into F:\ and replace application files. Keep your existing private folder in place. Run START.cmd and open http://127.0.0.1:8085/admin. Reload with Ctrl + F5.
-
-Sign in with the original private/admin-key.txt key. Enter your name on first use. The administrator key identifies this person going forward. If staff have used this key before, replace its contents with a new random key while the server is stopped. Restart to end existing sessions.
-
-Use Staff to issue a unique key per employee. Copy the key when it appears and deliver it privately. Staff use the same sign-in screen. Disable a key when someone leaves or loses access. Only the administrator manages staff. All active keys can see contacts and payments and update all branches. Sign out at shift changes. The signed-in name is recorded automatically. Recipient, rider, assignment and received-by entries are staff statements.
+Stop the server and back up private before extracting into F:\. Open START.cmd, then http://127.0.0.1:8085/admin. Enter your name for the activity history. It is self-reported. This passwordless version is for a trusted local PC only. Do not use it for shared or public access. The local dashboard does not receive activity from the Netlify menu. Existing key files and staff records are ignored. Production and proxied dashboard access are disabled.
 
 ## Working an order
 

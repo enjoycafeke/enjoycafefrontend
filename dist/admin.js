@@ -13,7 +13,7 @@ async function api(path,body={}){
  return result
 }
 function nav(){
- $('nav').innerHTML=['Overview','Orders','Kitchen','Payments','Deliveries','Menu insights','Customers','Feedback','Activity',...(db.owner?['Staff']:[])].map(t=>`<button class="${page===t?'on':''}" onclick="page=this.textContent;draw()">${t}</button>`).join('')
+ $('nav').innerHTML=['Overview','Orders','Kitchen','Payments','Deliveries','Menu insights','Customers','Feedback','Activity'].map(t=>`<button class="${page===t?'on':''}" onclick="page=this.textContent;draw()">${t}</button>`).join('')
 }
 async function load(silent=false){
  if(busy)return
@@ -53,7 +53,7 @@ function trend(paid){
 }
 function draw(){
  if(!db)return
- if(!db.actor)page='Staff'
+
  $('identity').textContent=db.actor||'Administrator'
  nav();$('title').textContent=page;$('clock').textContent='NAIROBI　 /　 '+stamp(Date.now())+'　 ·　 Updated every 15s'
  const days=+$('period').value,branch=$('branch').value
@@ -69,7 +69,7 @@ function draw(){
  if(page==='Menu insights')html=grid(bars('Dish views',count(views,'dish')),bars('Units ordered',count(sales,'dish')))+grid(bars('Category interest',count(events.filter(x=>x.action==='Category'),'category')),bars('Saved & liked',count(events.filter(x=>x.action==='Like'),'dish')))
  if(page==='Menu insights')html+=grid(bars('Add & pairing clicks',count(events.filter(x=>['Add','Pair','Order now'].includes(x.action)),'dish')),bars('Taste prompts shown',count(events.filter(x=>x.action==='Taste prompt'),'dish')))
  if(['Orders','Kitchen','Deliveries','Payments'].includes(page))html=operations(page==='Payments'?db.orders.filter(o=>filter([{branch:o.branch,time:o.refund?.time||o.paid||o.time}]).length):all)
- if(page==='Staff')html=staffPage()
+
  if(page==='Activity')html=grid(bars('Interactions',count(events,'action')),'<section><h2>Latest activity</h2><div class="feed">'+(events.slice(0,150).map(e=>line(esc(e.branch)+' · '+esc(e.action)+' '+esc(e.dish||e.category),stamp(e.time))).join('')||empty)+'</div></section>')
  if(page==='Customers')html='<section><h2>Order contacts</h2>'+(count(all,'phone').map(([phone,n])=>line(esc(all.find(o=>o.phone===phone).name)+' · '+esc(phone),n+' orders')).join('')||empty)+'</section>'
  if(page==='Feedback')html=grid(bars('Service experience',count([...feedback,...ratings],'service')),pie('Visited a café',count([...feedback,...ratings],'visited')))+'<section><h2>Guest notes</h2>'+([...feedback,...ratings].sort((a,b)=>b.time-a.time).map(x=>line(esc(x.branch)+' · '+esc(x.service)+' '+(x.stars?'★'.repeat(x.stars):'')+'<br>'+esc(x.comment),stamp(x.time))).join('')||empty)+'</section>'
@@ -77,7 +77,7 @@ function draw(){
  if($('rows'))fillRows()
 }
 setupOps()
-$('login').onsubmit=async e=>{e.preventDefault();try{await api('login',{key:e.target.querySelector('input').value});e.target.reset();await load()}catch(err){$('message').textContent=err.message}}
+$('login').onsubmit=async e=>{e.preventDefault();try{await api('login',{name:e.target.querySelector('input').value});e.target.reset();await load()}catch(err){$('message').textContent=err.message}}
 $('logout').onclick=async()=>{await api('logout');location.reload()}
 $('branch').onchange=$('period').onchange=draw;$('refresh').onclick=()=>load()
 load(true);setInterval(()=>{if(db&&!document.hidden&&!$('drawer').open&&page!=='Staff'&&!document.activeElement.closest('.filters'))load()},15000)

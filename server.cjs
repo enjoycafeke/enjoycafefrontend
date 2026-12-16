@@ -8,10 +8,6 @@ const db=new DatabaseSync(path.join(data,'cafe.sqlite'))
 db.exec(`CREATE TABLE IF NOT EXISTS records(k TEXT PRIMARY KEY,t TEXT,b TEXT,stamp INTEGER,v TEXT);
 CREATE INDEX IF NOT EXISTS dated ON records(t,stamp);`)
 const token=()=>crypto.randomBytes(24).toString('hex'),hash=x=>crypto.createHash('sha256').update(x).digest('hex')
-const file=path.join(data,'admin-key.txt')
-if(!fs.existsSync(file))fs.writeFileSync(file,token(),{mode:0o600})
-const password=process.env.CAFE_ADMIN_KEY||fs.readFileSync(file,'utf8').trim()
-if(password.length<16)throw Error('Use a longer admin key')
 const settings=path.join(data,'settings.json')
 if(!fs.existsSync(settings))fs.writeFileSync(settings,JSON.stringify({googleClientId:'',mpesaInstructions:''},null,2))
 const config=JSON.parse(fs.readFileSync(settings,'utf8'))
@@ -58,7 +54,7 @@ function advance(o,state,actor='Guest',detail=''){
  o.state=state;o.history.push({state,time:Date.now(),actor,detail})
  return save('order',o.branch,o.id,o)
 }
-const team=()=>list('staff')
+
 function manage(o,x,actor){
  const now=Date.now(),a=x.action
  function event(state,detail=''){
@@ -130,13 +126,17 @@ async function api(req,res,route,x){
  const sid=(req.headers.cookie||'').match(/(?:^|; )cafe=([a-f0-9]+)/)?.[1]
  const limit=(key,n)=>{key+=ip;limits.set(key,(limits.get(key)||0)+1);check(limits.get(key)<=n,'Please wait a minute.',429)}
  limit('all',900)
+ if(['login','dashboard','manage','team','logout'].includes(route)){
+  const local=['127.0.0.1','localhost'].some(h=>req.headers.host===h+':'+server.address().port)
+  const forwarded=Object.keys(req.headers).some(h=>h==='forwarded'||h.startsWith('x-forwarded-')||h==='x-real-ip'||h==='via')
+  check(!process.env.CAFE_ORIGIN&&process.env.NODE_ENV!=='production'&&local&&!forwarded&&ip==='127.0.0.1'&&req.headers.origin==='http://'+req.headers.host,'Administration is local only',403)
+ }
  if(route==='login'){
  limit('login',10)
- const candidate=hash(str(x.key,256))
- const owner=crypto.timingSafeEqual(Buffer.from(candidate),Buffer.from(hash(password)))
- const member=owner?null:read('staff-'+candidate)
- check(owner||member?.active,'Invalid access key',401)
- const id=token();sessions.set(id,{expires:Date.now()+8*3600000,user:owner?'owner':'staff-'+candidate})
+ const name=str(x.name,60,2)
+ check(!/[<>]/.test(name),'Enter a staff name')
+ if(sid)sessions.delete(sid)
+ const id=token();sessions.set(id,{expires:Date.now()+8*3600000,name})
  res.setHeader('Set-Cookie','cafe='+id+'; HttpOnly; SameSite=Strict; Path=/api; Max-Age=28800'+(process.env.CAFE_ORIGIN?.startsWith('https:')?'; Secure':''))
  return {}
  }
@@ -144,24 +144,9 @@ async function api(req,res,route,x){
  if(['dashboard','manage','team'].includes(route)){
  const session=sessions.get(sid)
  check(session?.expires>Date.now(),'Sign in again',401)
- const owner=session.user==='owner',profile=read(session.user)
- check(owner||profile?.active,'Access disabled',401)
- const actor=profile?.name
- if(route==='team'){
-  check(owner,'Owner access required',403)
-  if(x.revoke){
-   const member=team().find(s=>s.uid===x.revoke)
-   check(member?.active)
-   member.active=false;save('staff','',member.key,member);return {}
-  }
-  const name=str(x.name,60,2)
-  check(![...team(),profile].some(s=>s?.name.toLowerCase()===name.toLowerCase()),'Use a unique staff name')
-  if(!actor){save('owner','','owner',{name});return {}}
-  const key=token(),k='staff-'+hash(key)
-  save('staff','',k,{name,key:k,uid:token(),active:true})
-  return {key}
- }
- if(route==='dashboard')return {owner,actor,staff:owner?team().map(({uid,name,active})=>({uid,name,active})):[],branches,orders:list('order'),events:list('event'),ratings:list('rating'),feedback:list('feedback')}
+ const actor=session.name
+ check(route!=='team','Key management is disabled',403)
+ if(route==='dashboard')return {owner:false,actor,staff:[],branches,orders:list('order'),events:list('event'),ratings:list('rating'),feedback:list('feedback')}
  check(actor,'Set your name under Staff first')
  const o=read(str(x.id,32,12));check(o?.state&&x.version===o.history.length,'Order changed. Refresh and retry.')
  return manage(o,x,actor)
@@ -221,7 +206,7 @@ async function api(req,res,route,x){
 }
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.jpeg':'image/jpeg','.jpg':'image/jpeg','.jfif':'image/jpeg','.png':'image/png','.woff':'font/woff','.txt':'text/plain'}
 const server=http.createServer(async(req,res)=>{
- res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin')
+ res.setHeader('X-Frame-Options','DENY');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin')
  try{
  let url=new URL(req.url,'http://localhost'),p=decodeURIComponent(url.pathname)
  if(p.startsWith('/api/')){
@@ -245,7 +230,6 @@ const server=http.createServer(async(req,res)=>{
 })
 server.listen(Number(process.env.CAFE_PORT||8085),'127.0.0.1',()=>{
  const url='http://127.0.0.1:'+server.address().port+'/';
- console.log("Admin  "+url+"admin   Access key in "+file)
  console.log('Enjoy Cafe running at '+url+'   Press Ctrl+C to stop.');
  if(process.platform==='win32' && process.argv.includes('--open'))require('node:child_process').spawn('explorer.exe',[url],{stdio:'ignore'}).unref();
 });

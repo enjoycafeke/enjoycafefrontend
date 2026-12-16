@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cafe-test-'))
-const server=require('node:child_process').spawn(process.execPath,['server.cjs'],{env:{...process.env,CAFE_DATA:dir,CAFE_PORT:'0',CAFE_ORIGIN:'',CAFE_ADMIN_KEY:'',MPESA_INSTRUCTIONS:'Test merchant'}})
+const server=require('node:child_process').spawn(process.execPath,['server.cjs'],{env:{...process.env,CAFE_DATA:dir,CAFE_PORT:'0',CAFE_ORIGIN:'',NODE_ENV:'test',MPESA_INSTRUCTIONS:'Test merchant'}})
 server.stderr.pipe(process.stderr)
 server.stdout.once('data',async line=>{
  try{
@@ -16,12 +16,11 @@ server.stdout.once('data',async line=>{
  for(const file of ['/','/karen/','/haile/','/admin','/cafe.js','/admin.js'])assert.equal((await fetch(url+file)).status,200)
  assert.equal((await fetch(url+'/private/admin-key.txt')).status,404)
  await post('dashboard',{},401)
- await post('login',{key:fs.readFileSync(path.join(dir,'admin-key.txt'),'utf8')})
- await post('team',{name:'Owner Test'})
- const master=cookie
- const staff=await post('team',{name:'Cashier Test'})
- await post('login',staff)
- const personal=cookie
+ assert(!fs.existsSync(path.join(dir,'admin-key.txt')))
+ await post('login',{key:'old-key'},400)
+ const denied=await fetch(url+'/api/login',{method:'POST',headers:{Origin:url,'Content-Type':'application/json','X-Forwarded-For':'203.0.113.7'},body:JSON.stringify({name:'Remote'})})
+ assert.equal(denied.status,403)
+ await post('login',{name:'Cashier Test'})
  await post('team',{name:'No permission'},403)
  let secret='x'.repeat(43)
  const x={secret,kind:'Delivery',phone:'0700000000',name:'Customer',address:'Delivery Street',method:'M-PESA',bag:{'15-0':1,'15-0:59-1':2},food:1}
@@ -87,11 +86,7 @@ server.stdout.once('data',async line=>{
  await post('manage',{id,action:kind==='Pickup'?'Picked up':'Served',recipient:'Guest',version:5})
  await post('manage',{id,action:'Completed',version:6})
  }
- cookie=master
  const dashboard=await post('dashboard')
- await post('team',{revoke:dashboard.staff[0].uid})
- cookie=personal;await post('dashboard',{},401)
- cookie=master
  const ops=require('./dist/workflow.js')
  assert.equal(ops.payment(dashboard.orders.find(x=>x.refund)),'Refunded')
  assert.deepEqual([{started:5},{started:3},{started:6,priority:true}].sort(ops.queue).map(x=>x.started),[6,3,5])

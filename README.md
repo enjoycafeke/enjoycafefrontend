@@ -15,7 +15,7 @@ No npm install or build is required. Opening index.html directly will not resolv
 
 ## Operations
 
-Use Node 24 or later. Start with START.cmd or run npm start. Open http://127.0.0.1:8085/admin and paste the key generated on first start in private/admin-key.txt. Keep this file private. Sessions last eight hours and end on server restart. To rotate access, stop the server, replace the key with a long random value and restart.
+Use Node 24 or later. Start with START.cmd or npm start. Open http://127.0.0.1:8085/admin and enter your name. This temporary local mode does not authenticate staff. Anyone on this machine can enter any name. Use only on a trusted private computer. Staff keys are inactive and no new passwords are generated. Never expose the local server through a tunnel or proxy.
 
 Run npm test for local checks in a separate temporary database. The tests never send money or contact a courier.
 
@@ -35,6 +35,8 @@ On first start the server creates private/settings.json. Stop the server, edit t
 
 ## Hosting and privacy
 
-This version requires the Node server. A static host alone cannot receive orders. The default server listens only on this computer. For public operation run a single Node instance behind an HTTPS reverse proxy on the same host, forward the menu and /api, and set CAFE_ORIGIN to the exact public origin without a trailing slash. Set CAFE_DATA to a durable private directory. CAFE_PORT changes the local listening port. Use CAFE_ADMIN_KEY to supply a managed access key. Set up per-client rate limits at the proxy and review capacity before public use. Staff keys give access across all branches. The dashboard loads records into the browser. Restrict staff access, secure backups and review data retention before launch.
+Netlify serves the public menu only. Connect the GitHub repository and main branch with the base directory at repository root. netlify.toml runs npm run build and publishes netlify-public. Leave the Netlify settings at their repository defaults. Do not publish dist or the project root. The generated directory is intentionally ignored by Git. Netlify rebuilds it with each connected branch deployment. No server, database, passwords, or API variables are required for this build.
 
-Order contact details are for fulfilment. Search text is not stored. Preferences and recent order access tokens stay in browser storage. Order records, contact details and feedback persist until removed by the operator. Publish your privacy and retention terms before public use. No marketing messages are sent.
+The public bag groups dishes for in-person ordering and payment. No orders, payments, contact details or feedback are submitted to the café. Favourites and points stay in each browser. Local npm start still runs the full application, using separate local data. A future hosted API and authenticated admin service are required for online operations. A separate URL alone provides no access control. Keep the GitHub repository private if its source code should not be public.
+
+Run npm run regenerate after editing templates. Then run npm run build and commit the updated dist menu sources. The deployment tests reject missing menu images and unexpected API calls.

@@ -95,26 +95,7 @@ function openOrder(i){
  drawer.showModal()
  drawer.scrollTop=0
 }
-function staffPage(){
- return '<section><h2>'+(db.actor?'Staff access':'Set your administrator name')+'</h2><p>'+(db.actor?'Issue a separate key to each team member. Staff can manage all branches and see order contacts. Only the administrator can issue or disable keys.':'Your name will appear on each action made using the administrator key. Keep this key private.')+'</p><form id="staffForm">'+fieldBox('name','Full name','','required minlength="2" maxlength="60"')+'<button class="primary">'+(db.actor?'Create staff key':'Save my name')+'</button></form>'+db.staff.map(s=>line(esc(s.name),s.active?'<button onclick="disableStaff(\''+s.uid+'\')">Disable access</button>':'Disabled')).join('')+'</section>'
-}
-async function disableStaff(uid){
- if(!confirm('Disable this staff key immediately?'))return
- try{await api('team',{revoke:uid});await load()}catch(e){alert(e.message)}
-}
 function setupOps(){
- $('content').onsubmit=async e=>{
-  e.preventDefault()
-  if(e.target.id!=='staffForm')return
-  try{
-   const result=await api('team',{name:e.target.elements.name.value})
-   if(result.key){
-    $('drawer').innerHTML='<h2>Personal staff key</h2><p>Copy this key now. It will only appear once. Share it privately with the named person.</p><code>'+esc(result.key)+'</code><button onclick="document.getElementById(\'drawer\').close()">Done</button>'
-    $('drawer').showModal()
-   }else page='Overview'
-   await load()
-  }catch(e){alert(e.message)}
- }
  $('drawer').onsubmit=async e=>{
   e.preventDefault()
   const form=e.target,action=form.dataset.task,o=selectedOrder,x=Object.fromEntries(new FormData(form))
