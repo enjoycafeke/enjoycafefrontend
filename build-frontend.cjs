@@ -21,8 +21,16 @@ for(const {slug} of require('./branches.json')){
   copy(x.f)
  }
 }
-const app=read('app.js').replace('Checkout & pay →','Show my order →').replace('Order now →','Add & view bag →')
-assert(!app.includes('Checkout & pay'))
+const registration=`<form name="cafe-orders" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+ <input name="bot-field"><input name="reference"><input name="branch"><input name="service">
+ <input name="customer"><input name="phone" type="tel"><input name="address"><textarea name="items"></textarea>
+ <input name="food-total"><input name="payment"><textarea name="notes"></textarea>
+</form>`
+emit('index.html',read('index.html').replace('</body>',registration+'</body>'))
+const app=read('app.js').replace('Checkout & pay →','Checkout →')
+ .replace('View bag →</button>', 'View bag</button><button class="red" onclick="Cafe.checkout()">Checkout</button>')
+ .replace('class="paybar"><button onclick="box.close()">Continue browsing','class="paybar" style="position:sticky;bottom:0;background:#faf8f4;padding:6px 0"><button onclick="box.close()">Continue browsing')
+assert(app.includes('Checkout →'))
 emit('app.js',app)
 const source=read('cafe.js')
 function section(start,end){
@@ -33,15 +41,7 @@ function section(start,end){
 const cafe=section('const Cafe=', ' async function post(').replace(/ const orders=.*\n/,'')+
  section(' function panel(', ' function error(')+
  section(' function buy(', ' function checkout(')+
- `
- function log(action,id){if(action==='View'&&get(id))stamp(get(id))}
- function checkout(){
-  if(!bill())return showBag()
-  const row=k=>'<div class="cost"><span>'+(k.includes(':')?'↳ ':'')+order[k]+' × '+esc(labelOf(k))+'</span><b>'+cash(priceOf(k)*order[k])+'</b></div>'
-  const lines=Object.keys(order).filter(k=>!k.includes(':')).map(k=>row(k)+extrasOf(k).map(row).join('')).join('')
-  panel('My order · '+esc(branch.name),'<small>Show this list to the café team to place your order. Pay at the café.</small>'+lines+'<div class="cost"><b>Total</b><b>'+cash(bill())+'</b></div><button class="red" onclick="showBag()">Edit bag</button><button onclick="box.close()">Continue browsing</button>')
- }
- `+
+ fs.readFileSync(path.join(__dirname,'checkout.js'),'utf8')+
  section(' const labels=', ' async function hot(').replace('See dish & order','See dish & pairings').replace('Choose & order','Choose this dish')+
  section(" if(query.has('match'))"," const visit=")+
  section(' let checks=', '  for(const secret of orders()')+
@@ -58,7 +58,8 @@ const cafe=section('const Cafe=', ' async function post(').replace(/ const order
  return {games,reveal,quiz,play,next,vote,buy,checkout,log}
 })()
 `
-assert(!/fetch\(|\/api\/|post\(|Checkout & pay|googleLogin/.test(cafe))
+assert(!/\/api\/|post\(|Checkout & pay|googleLogin/.test(cafe))
 emit('cafe.js',cafe)
 emit('404.html','<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enjoy Café</title><body style="background:#fffaf2;text-align:center;margin:15vh auto;font:20px Georgia"><img src="/brand.jpg" width="130" alt="Enjoy Café"><h1>Looking for the menu?</h1><a style="color:#b10d35" href="/">Choose a branch →</a></body></html>')
 console.log('Customer menu built in netlify-public')
+emit('cafe.css',read('cafe.css')+'\n.guided .row{flex-wrap:wrap}.guided .row b{min-width:50px;flex:1}.guided .row .red{color:white}#request button.red{position:sticky;bottom:0}#request input{min-width:0}\n')
