@@ -1,0 +1,113 @@
+#galleryLink{display:flex;gap:9px;align-items:center;padding:5px 12px 5px 6px;border:1px solid #e2d8cb;border-radius:28px;color:#37251c;font-size:13px;background:#fff}
+#galleryLink span{display:flex}
+#galleryLink img{width:29px;height:29px;border-radius:100%;border:2px solid white;object-fit:cover;margin-left:-9px}
+#galleryLink img:first-child{margin-left:0}
+#peek{position:fixed;z-index:15;bottom:18px;right:3vw;width:min(354px,94vw);border-radius:20px;overflow:hidden;background:#191411;box-shadow:0 10px 38px #170e0944;color:white}
+.peekOpen{display:block;width:100%;padding:0;border-radius:0}
+.peekOpen span{display:flex;overflow:hidden}
+.peekOpen img{width:33.333%;height:108px;object-fit:cover}
+.peekOpen b{display:flex;justify-content:space-between;padding:13px 15px}
+.peekOpen em{font-style:normal;color:#ffd1bb}
+.dismissPeek{position:absolute;right:6px;top:6px;background:#16120fd9;padding:10px 13px}
+.dismissPeek:hover{background:black}
+dialog:has(.look){width:min(960px,96vw);max-height:90dvh;padding:0;background:#fffaf3;scrollbar-gutter:stable}
+.lookHeader{position:sticky;top:0;z-index:2;background:#fffaf3;padding:12px 15px 5px}
+.lookHeader h3{font-size:clamp(21px,4vw,31px)}
+.lookFilters{display:flex;overflow:auto;gap:5px;padding:6px 2px;position:relative;scrollbar-width:thin}
+.lookFilters button{padding:9px 13px;font-size:13px}
+.lookFilters [aria-pressed=true]{background:#191411;color:white}
+.lookGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(151px,44%),1fr));gap:17px 10px;padding:10px 15px 18px}
+.lookGrid button{display:block;text-align:left;white-space:normal;padding:0;border-radius:12px;align-self:start}
+.lookGrid img{width:100%;aspect-ratio:1.15;object-fit:cover;border-radius:12px;display:block}
+.lookGrid span,.lookGrid small{display:block;margin-top:5px;line-height:1.2;text-transform:capitalize}
+.lookGrid small{color:var(--red)}
+.siblings h3{margin:15px 0 0;font-size:19px}
+.siblings .taste{flex-basis:36%}
+.siblings .taste span{font-size:13px}
+.siblings .taste img{aspect-ratio:1.5}
+@media(max-width:510px){#galleryLink{font-size:12px;padding:3px 7px;gap:4px}#galleryLink img{width:23px;height:23px}#info b{max-width:27%}.lookGrid{padding:8px 11px 18px}.lookFilters{scrollbar-width:none}.lookHeader{padding:10px}.peekOpen img{height:88px}}
+@media(max-width:370px){#galleryLink span{display:none}}
+@media(prefers-reduced-motion:no-preference){
+#peek:not([hidden]){animation:arrivePeek .36s cubic-bezier(.18,.75,.26,1) both}
+.peekOpen img{animation:sweep .55s ease-out both}
+.peekOpen img:nth-child(2){animation-delay:.08s}
+.peekOpen img:nth-child(3){animation-delay:.16s}
+.lookGrid{animation:floatIn .26s ease-out}
+@keyframes arrivePeek{from{opacity:0;transform:translateY(22px) scale(.94)}}
+@keyframes sweep{from{opacity:.25;transform:scale(1.16) translateY(9px)}}
+}
+dialog:has(.closeup){width:min(390px,92vw);max-height:min(485px,80dvh);border-radius:20px;overscroll-behavior:contain}
+.closeup .topline{gap:3px;padding:4px 8px}
+.closeup .topline button{padding:8px 10px;font-size:15px;min-height:36px}
+.closeup .topline button:first-child{margin-right:auto;font-size:13px}
+.closeup .bite{display:flex;gap:14px;align-items:center;padding:0 15px}
+.bite .largeShot{width:33%;flex:none;border-radius:13px;overflow:hidden;background:#eee5d8}
+.bite .largeShot img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.closeup .bite h2{font-size:22px;line-height:1.07;text-shadow:none;margin:5px 0;overflow-wrap:anywhere}
+.bite .goCat{white-space:normal;text-align:left;font-size:12px}
+.closeup .details{padding:10px 15px 12px}
+.closeup .options{margin:0 0 6px}
+.closeup .options button{font-size:12px;padding:7px 10px}
+.closeup .biteTabs{display:flex;border-bottom:1px solid #e7dbd0;margin-top:8px}
+.biteTabs button{flex:1;font-size:13px;padding:10px 3px;border-radius:0;color:#67534a;border-bottom:2px solid transparent}
+.biteTabs button[aria-pressed=true]{color:var(--red);border-bottom-color:currentColor}
+.bitePanel{height:134px;overflow:auto;overscroll-behavior:contain}
+.bitePanel .siblings h3{display:none}
+.bitePanel .rail{gap:9px;padding:10px 0 3px;scrollbar-width:thin}
+.bitePanel .rail .taste{flex:0 0 31%;border-radius:9px;gap:2px}
+.bitePanel .rail .taste img{aspect-ratio:1.6;border-radius:9px;margin:0}
+.bitePanel .taste span{font-size:12px;line-height:1.15}
+.bitePanel .taste small{font-size:11px;margin:0}
+.bitePanel p{margin:9px 0;font-size:14px}
+.closeup .details:has(#detailGuide:not([hidden])) :is(.biteTabs,.bitePanel){display:none}
+.closeup #detailGuide{margin:6px 0 0;padding:0}
+.closeup #detailGuide img{height:82px}
+@media(max-width:365px){.closeup .bite h2{font-size:19px}.closeup .bite{gap:10px}.bitePanel .rail .taste{flex-basis:36%}.biteTabs button{font-size:12px}}
+dialog:has(.look){width:min(690px,94vw);max-height:min(590px,78dvh)}
+.lookGrid{grid-template-columns:repeat(auto-fill,minmax(min(119px,44%),1fr));gap:12px 9px}
+.lookGrid img{aspect-ratio:1.35}
+.lookGrid span{font-size:13px}
+.lookHeader h3{font-size:23px}
+.meal{margin:10px 0;border:1px solid #e7dccc;border-radius:16px;padding:0 12px 10px;background:white}
+.meal .extras{margin:6px 0 0 9px;padding-left:10px;border-left:2px solid #ca1236}
+.meal .line{gap:7px;flex-wrap:nowrap}
+.meal .line b{font-size:14px;overflow-wrap:anywhere}
+.meal .line img{width:39px;height:39px}
+.meal .qty{gap:5px}
+.meal .qty button{padding:7px 10px}
+.meal .goCat{padding:12px 0 4px}
+.mealSum{font-size:14px;padding:9px 0 2px}
+.mealNote{background:#f5e7d8;padding:8px 10px;border-radius:11px;margin-bottom:8px;font-size:13px}
+.mealNote b{display:block;color:#a71030}
+.lookHeader h3{overflow-wrap:anywhere}
+@media(max-width:390px){.meal .extras img{display:none}.meal .line b{font-size:13px}.guided .row button{padding-inline:4px}}
+
+#mealBuilder{padding:13px;width:min(94vw,440px);max-height:92dvh;height:min(625px,90dvh);overflow:hidden;background:#fffaf3;font-size:14px}
+#mealBuilder[open]{display:flex;flex-direction:column;gap:7px}
+#mealBuilder>*{flex-shrink:0}
+.buildHead,.pairRow,.buildFoot,.rollTools,.findPair,.rollActions,.pairRow [data-key]{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.buildHead img,.pairRow img{width:44px;height:44px;object-fit:cover;border-radius:12px}
+.buildHead>div,.pairRow>div:first-of-type{flex:1}
+.buildHead h3{font-size:17px;margin:0;line-height:1.1}
+#mealBuilder small{display:block;font-size:12px;color:#72584b;margin:2px 0}
+.rollTools{margin-bottom:4px;font-size:13px}
+.rollActions{gap:3px}
+.rollActions button,.guided .rollActions button,.pairRow button,.buildHead button{padding:0;background:#f2e6db;border-radius:50%;width:33px;height:33px;color:#ab0635;font-size:18px}
+.rollActions .pauseRoll{font-size:13px}
+.guided .browseMore{padding:5px 0;color:var(--red);white-space:normal;text-align:left}
+#guide.tucked .rollTools,.recommend[hidden],.selection:empty{display:none}
+#mealBuilder .rotating,.guided .suggest.rotating,.selection{display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.guided .suggest.rotating button,.recommend .rotating button{flex:0 0 31%;scroll-snap-align:start;min-width:0;overflow:hidden}
+.recommend .rotating button{background:#fff;border:2px solid #f1e4d9;border-radius:12px;padding:0 0 4px;font-size:13px}
+.recommend .rotating button[aria-pressed=true]{border-color:var(--red);background:#ffe7ed}
+.recommend img{width:100%;height:74px;object-fit:cover;display:block;margin-bottom:4px}
+.recommend span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 5px}
+.findPair>*{min-width:0;width:56%;background:white;border:1px solid #dfcfc2;border-radius:12px;padding:9px 7px;font:inherit;color:inherit}
+.findPair select{width:44%}
+.selection button{scroll-snap-align:start;white-space:nowrap;background:#ffe5ed;color:#950531;padding:7px 10px;font-size:12px}
+#mealBuilder .pairList{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.pairRow{padding:6px 1px;border-bottom:1px solid #ecdfd4;font-size:13px}
+.buildFoot{border-top:1px solid #decfc4;padding-top:7px;font-size:17px}
+.buildFoot .red{padding:12px 20px;font-size:15px}
+@media(max-height:540px){.recommend img{height:40px}#mealBuilder{overflow:auto}#mealBuilder .pairList{min-height:120px}.buildFoot{position:sticky;bottom:0;background:#fffaf3}}
+#guide.tucked .suggest.rotating{display:none}

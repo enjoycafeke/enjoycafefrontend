@@ -1,0 +1,1 @@
+{"name":"enjoycafe","version":"14.0.0","engines":{"node":">=24"},"private":true,"scripts":{"test":"node test.cjs && node dashboard-test.cjs","start":"node server.cjs","build":"python generate.py"}}

@@ -1,0 +1,40 @@
+# Enjoy Café website source
+
+Extract the ZIP to F:\ and open F:\EnjoyCafe\START.cmd on Windows with Node.js installed.
+Alternatively run npm start here and visit http://127.0.0.1:8085/ in a browser.
+No npm install or build is required. Opening index.html directly will not resolve the site-root paths.
+
+## Edit the site
+
+- dist/app.js controls filtering, favourites, bags, photo discovery and poster behaviour.
+- dist/style.css controls typography and layout. Fonts and their licences are included.
+- dist/karen/menu.js and dist/haile/menu.js contain each branch's menu. Keep item IDs stable. Each f path starts at dist. Empty price arrays disable ordering. The two-price option currently labels the variants Small and Double.
+- home.html and branch.html are page templates. branches.json controls the branch list and featured item IDs.
+- After changing templates, menus or branches, run python generate.py with Python 3.9+ in this folder. It rebuilds dist/index.html and each branch index.html. Direct edits to those generated pages will be overwritten.
+- For another branch, create dist/<slug>/menu.js and its images, add the matching entry in branches.json, then run the generator. Use only trusted menu data and HTML-safe text.
+
+## Operations
+
+Use Node 24 or later. Start with START.cmd or run npm start. Open http://127.0.0.1:8085/admin and paste the key generated on first start in private/admin-key.txt. Keep this file private. Sessions last eight hours and end on server restart. To rotate access, stop the server, replace the key with a long random value and restart.
+
+Run npm test for local checks in a separate temporary database. The tests never send money or contact a courier.
+
+Orders and feedback are saved in private/cafe.sqlite. Stop the server before copying the private folder for a backup. Keep it outside any published directory. Do not distribute it with the source. Use the same browser and address to reopen My orders. Changing between localhost and 127.0.0.1 changes browser storage.
+
+See OPERATIONS.md for staff access, preparation, payments and handoffs. Keep the dashboard in view for automatic updates. The café arranges the rider directly.
+
+Receipts count staff-confirmed payments on the date confirmed and include delivery charges. Orders and units exclude cancelled orders. Nairobi dates are used. Most viewed counts dish details opened in the last seven days. Taste prompts are tracked separately. Activity expires after 90 days. Counts are interactions, not unique customers. The branch filter applies throughout. The daily chart shows up to the last 14 days. The activity list shows the latest 150 events.
+
+## Optional settings
+
+On first start the server creates private/settings.json. Stop the server, edit the values inside the quotes and restart. Keep the file valid JSON.
+
+- Set mpesaInstructions to verified business payment instructions. Guests pay separately and enter a transaction reference. Staff must independently verify receipt and amount in the merchant account. This does not initiate an STK push or automatically settle funds. Leave blank for payment in person.
+- Set googleClientId to the web application client ID from Google Cloud. Register the exact website origin including port as an authorized JavaScript origin. For local development use http://localhost:8085 and visit that address. No Google client secret belongs in browser code. The server needs outbound HTTPS to Google for public verification keys. Guest feedback is available without login. Verified Google ratings replace the previous rating for that account and branch. These are internal café ratings.
+- Environment variables GOOGLE_CLIENT_ID and MPESA_INSTRUCTIONS override the corresponding settings.
+
+## Hosting and privacy
+
+This version requires the Node server. A static host alone cannot receive orders. The default server listens only on this computer. For public operation run a single Node instance behind an HTTPS reverse proxy on the same host, forward the menu and /api, and set CAFE_ORIGIN to the exact public origin without a trailing slash. Set CAFE_DATA to a durable private directory. CAFE_PORT changes the local listening port. Use CAFE_ADMIN_KEY to supply a managed access key. Set up per-client rate limits at the proxy and review capacity before public use. Staff keys give access across all branches. The dashboard loads records into the browser. Restrict staff access, secure backups and review data retention before launch.
+
+Order contact details are for fulfilment. Search text is not stored. Preferences and recent order access tokens stay in browser storage. Order records, contact details and feedback persist until removed by the operator. Publish your privacy and retention terms before public use. No marketing messages are sent.

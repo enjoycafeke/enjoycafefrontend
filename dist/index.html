@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enjoy Café | Karen &amp; Haile menus</title>
+<meta name="description" content="Discover Kenyan coffee, breakfast, lunch and sweet treats at Enjoy Café. Browse the Karen and Haile menus with photos and prices.">
+<link rel="preload" href="/400Regular_Italic.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+<header><nav class="frame"><a class="logo" href="/" aria-label="Enjoy Café home"><img src="/brand.jpg" alt="Enjoy Café"></a>
+<a class="about" href="#story">About us</a><a class="action" href="#branches">View menus <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></a></nav></header>
+<main>
+<section class="frame hero" aria-label="Discover Enjoy Café">
+<div class="intro">
+<div class="eyebrow"><svg width="40" height="24" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 20h36M10 20a10 10 0 0 1 20 0M20 2v4M7 7l3 3M33 7l-3 3M2 14l4 1m32-1-4 1"/></svg>Nairobi, Kenya</div>
+<h1>Karibu to<br><i>Enjoy Café.</i></h1>
+<p class="tag">Rooted in Kenya. Brewed with Purpose.</p>
+</div>
+<div class="picker">
+<h2>What are you in the mood for?</h2>
+<div class="moods">
+<button data-key="Breakfast" aria-pressed="true"><img src="/karen/image15.webp" alt="">Breakfast</button>
+<button data-key="Coffee &amp; tea" aria-pressed="false"><img src="/haile/image24.webp" alt="">Coffee</button>
+<button data-key="Mains" aria-pressed="false"><img src="/karen/image50.webp" alt="">Lunch</button>
+<button data-key="Cakes" aria-pressed="false"><img src="/haile/image64.webp" alt="">Cake</button>
+</div>
+<div class="actions"><a class="action" href="#branches" id="next">Choose a branch <span>↓</span></a>
+<button id="random"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3ZM19 1v7m-3.5-3.5h7"/></svg>Surprise me</button></div>
+</div>
+<figure>
+<div class="photo"><img fetchpriority="high" id="feature" src="/karen/image15.webp" alt="The Morning Drip"></div>
+<figcaption aria-live="polite" aria-atomic="true">
+<small id="where">Karen　 /　 Breakfast</small>
+<h2 id="dish">The Morning Drip</h2>
+<a id="try" href="/karen/?dish=15">View in Karen · KES 750 ↗</a>
+</figcaption>
+<div class="turn"><button aria-label="Previous suggestion" id="prev">←</button><button aria-label="Next suggestion" id="forward">→</button></div>
+<svg class="flourish" viewBox="0 0 78 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="6" aria-hidden="true"><path d="M18 57L5 43M32 42L17 10M53 36L56 7"/></svg>
+</figure>
+</section>
+<section id="story">
+<div class="frame story">
+<div class="pair"><img loading="lazy" src="/haile/image33.webp" alt="Latte Machiatto at Haile"><img loading="lazy" src="/karen/image100.webp" alt="Golden croissant at Karen"></div>
+<div><small>About Enjoy Café</small>
+<h2>From the first sip<br>to the <i>last crumb.</i></h2>
+<p>At Enjoy Café, we like to start the day with Kenyan coffee. For some of us, it’s a cappuccino and a warm croissant. For others, it’s tea and nduma.</p>
+<p>Pull up a chair for beef pilau in Karen, meet a friend for a kebab and tea at Haile, or share a slice of red velvet cake. Each branch has its own menu.</p>
+<a href="#branches">Explore our branches ↓</a></div></div></section>
+<section id="branches" class="frame"><small>Our locations</small><h2>Choose your <i>branch.</i></h2>
+<p id="hint">Your next favourite is waiting to be discovered.</p>
+<div class="outlets"><a class="outlet" href="/karen/"><img alt="" src="/karen/image15.webp"><div><h2>Karen</h2><p>Breakfast, burgers &amp; pasta</p><b>View menu　→</b></div></a><a class="outlet" href="/haile/"><img alt="" src="/haile/image77.webp"><div><h2>Haile</h2><p>Coffee, snacks &amp; combos</p><b>View menu　→</b></div></a></div>
+<button id="reset" hidden>Show full menus</button>
+</section>
+</main>
+<footer><div class="frame"><a href="#" class="logo" aria-label="Back to top"><img src="/brand.jpg" alt="Enjoy Café"></a><span>Rooted in Kenya. Brewed with Purpose.</span><a href="#">Back to top ↑</a></div></footer>
+<dialog id="pick" aria-labelledby="question">
+<div class="prompt"><small id="moodLabel"></small><button aria-label="Close" id="dismiss">×</button></div>
+<h2 id="question">Choose a branch</h2>
+<div id="locations"></div>
+<button id="again">← Change your selection</button>
+</dialog>
+<script>
+const suggestions={"Breakfast": {"id": 15, "cat": "Breakfast", "n": "The Morning Drip", "p": [750], "d": "Go big on breakfast! Enjoy two perfectly cooked eggs, sizzling sausages, crispy bacon, golden seasoned potatoes tossed with peppers, creamy guacamole, and a warm bowl of baked beans. A hearty, flavour-packed platter made for those who like their mornings served in style.", "f": "karen/image15.webp", "ar": 1.1710261569416498, "options": [{"name": "Karen", "slug": "karen", "photos": ["karen/image15.webp", "karen/image14.webp", "karen/image16.webp"]}, {"name": "Haile", "slug": "haile", "photos": ["haile/image8.webp", "haile/image9.webp", "haile/image10.webp"]}], "branch": "Karen", "slug": "karen", "routes": ["/karen/", "/haile/"]}, "Coffee & tea": {"id": 21, "n": "Latte", "d": "Smooth Kenyan espresso blended with creamy steamed milk for a perfectly balanced cup.", "f": "haile/image24.webp", "cat": "Coffee & tea", "p": [350], "ar": 0.6402640264026402, "options": [{"name": "Karen", "slug": "karen", "photos": ["karen/image62.webp", "karen/image63.webp", "karen/image64.webp"]}, {"name": "Haile", "slug": "haile", "photos": ["haile/image24.webp", "haile/image25.webp", "haile/image26.webp"]}], "branch": "Haile", "slug": "haile", "routes": ["/karen/", "/haile/"]}, "Mains": {"id": 48, "cat": "Mains", "n": "Enjoy Beef Pilau", "p": [400], "d": "Experience the rich, aromatic flavours of our signature Tavis Beef Pilau! Fragrant rice cooked to perfection with tender pieces of beef, infused with a delicious blend of traditional spices. Served with your choice of fresh greens or cabbage, a hearty serving of our signature Tavis Ossobuco, and your choice of creamy, fresh guacamole or zesty Kenyan kachumbari.", "f": "karen/image50.webp", "ar": 0.8978978978978979, "options": [{"name": "Karen", "slug": "karen", "photos": ["karen/image50.webp", "karen/image26.webp", "karen/image27.webp"]}, {"name": "Haile", "slug": "haile", "photos": ["haile/image78.webp", "haile/image14.webp", "haile/image19.webp"]}], "branch": "Karen", "slug": "karen", "routes": ["/karen/", "/haile/"]}, "Cakes": {"id": 60, "n": "Red velvet cake", "d": "Enjoy Caf\u00e9\u2019s Red Velvet Cake is a soft, moist and velvety cake with a delicate cocoa flavour, beautifully layered with rich, creamy cream cheese frosting for a perfectly indulgent treat.", "f": "haile/image64.webp", "cat": "Cakes", "p": [400], "ar": 0.6709206927985415, "options": [{"name": "Karen", "slug": "karen", "photos": ["karen/image102.webp", "karen/image101.webp", "karen/image103.webp"]}, {"name": "Haile", "slug": "haile", "photos": ["haile/image64.webp", "haile/image63.webp", "haile/image65.webp"]}], "branch": "Haile", "slug": "haile", "routes": ["/karen/", "/haile/"]}}
+const el=id=>document.getElementById(id)
+const buttons=Array.from(document.querySelectorAll('.moods button'))
+let current=0
+function selectMood(b){
+ current=buttons.indexOf(b)
+ const key=b.dataset.key,x=suggestions[key]
+ buttons.forEach(v=>v.setAttribute('aria-pressed',v===b))
+ const image=el('feature')
+ image.src='/'+x.f
+ image.alt=x.n
+ image.style.objectPosition=key==='Coffee & tea'?'center 65%':'center'
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches && image.animate)image.animate([{opacity:.35,transform:'scale(1.05)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'ease-out'})
+ el('where').textContent=x.branch+'　 /　 '+key
+ el('dish').textContent=x.n
+ el('try').href='/'+x.slug+'/?dish='+x.id
+ el('try').textContent='View in '+x.branch+' · KES '+x.p[0]+' ↗'
+ el('hint').textContent='Start with '+key.toLowerCase()+' or browse the full menu.'
+ el('reset').hidden=false
+ document.querySelectorAll('.outlet').forEach(link=>{
+ const available=x.routes.includes(link.pathname)
+ link.search=available?'?category='+encodeURIComponent(key):''
+ link.querySelector('b').textContent=available?'Explore '+key.toLowerCase()+' →':'View menu →'
+ })
+}
+const pick=el('pick')
+function promptBranch(){
+ const button=buttons[current], key=button.dataset.key
+ el('moodLabel').textContent=button.textContent+' · Enjoy Café'
+ const invitation={'Breakfast':'Find your morning favourite','Coffee & tea':'Pick your perfect cup','Mains':'Explore the lunch menu','Cakes':'Choose a slice to savour'}[key]||'Explore the menu'
+ el('locations').innerHTML=suggestions[key].options.map(o=>
+  '<a href="/'+o.slug+'/?category='+encodeURIComponent(key)+'&match=1"><section class="samples">'+o.photos.map(f=>'<img src="/'+f+'" alt="">').join('')+'</section><div><strong>'+o.name+'</strong><span>'+invitation+'</span></div><b>→</b></a>').join('')
+ pick.showModal()
+}
+el('again').onclick=el('dismiss').onclick=()=>pick.close()
+pick.addEventListener('click',e=>{
+ const r=pick.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)pick.close()
+})
+buttons.forEach(b=>b.onclick=()=>{selectMood(b);promptBranch()})
+el('next').onclick=e=>{e.preventDefault();promptBranch()}
+function move(n){selectMood(buttons[(current+n+buttons.length)%buttons.length])}
+el('prev').onclick=()=>move(-1)
+el('forward').onclick=()=>move(1)
+el('random').onclick=()=>{move(1+Math.floor(Math.random()*(buttons.length-1)));promptBranch();el('locations').querySelectorAll('a').forEach(a=>a.href=a.href.replace('&match=1','&surprise=1'))}
+el('reset').onclick=()=>{
+ document.querySelectorAll('.outlet').forEach(a=>{a.search='';a.querySelector('b').textContent='View menu →'})
+ el('hint').textContent='Your next favourite is waiting to be discovered.'
+ el('reset').hidden=true
+}
+</script></body></html>
