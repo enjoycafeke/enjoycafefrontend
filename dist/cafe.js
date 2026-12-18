@@ -6,12 +6,12 @@ const Cafe=(()=>{
  const taste=JSON.parse(localStorage[prefs]||'{}')
  let config={},poll,round=[],last=Math.floor(Math.random()*5),current,requestKey,searchTimer
  async function post(route,body={}){
-  const r=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({branch:slug,...body})})
+  const r=await fetch('https://enjoy-cafe-operations.onrender.com/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({branch:slug,...body})})
   const data=await r.json()
   if(!r.ok)throw Error(data.error)
   return data
  }
- function log(action,id,category){if(action==='View')stamp(get(id));return post('event',{action,id,category}).catch(()=>{})}
+ function log(action,id,category){if(action==='View'&&get(id))stamp(get(id));return post('event',{action,id,category}).catch(()=>{})}
  function panel(title,content){
   clearTimeout(poll)
   modal(title,'<div class="flow">'+content+'<div role="alert" id="issue"></div></div>')
@@ -37,6 +37,7 @@ const Cafe=(()=>{
   <small id="terms"></small><small>We use these details to fulfil your order. This browser keeps a private tracking link in My orders.</small>
   <button class="red" id="submitOrder"></button></form>`)
   const f=$('#pay')
+  const close=box.querySelector('[aria-label="Close"]')
   f.onchange=()=>{
    const delivery=f.elements.kind.value==='Delivery'
    $('#destination').hidden=!delivery;f.elements.address.required=delivery
@@ -44,17 +45,19 @@ const Cafe=(()=>{
    $('#submitOrder').textContent=(delivery?'Request delivery · ':'Place order · ')+cash(bill())
   };f.onchange()
   f.onsubmit=async e=>{
-   e.preventDefault();const submit=$('#submitOrder');submit.disabled=true
-   const payload={...Object.fromEntries(new FormData(f)),bag:order}
+   e.preventDefault();const submit=$('#submitOrder');submit.disabled=true;close.disabled=true
+   const hold=e=>e.preventDefault();box.addEventListener('cancel',hold)
+   const payload={...Object.fromEntries(new FormData(f)),bag:{...order},expected:bill()}
    payload.phone=payload.phone.replace(/[ ()-]/g,'')
    const snapshot=JSON.stringify(payload)
    if(requestKey?.snapshot!==snapshot)requestKey={snapshot,secret:crypto.randomUUID()+crypto.randomUUID().slice(0,8)}
    const secret=requestKey.secret
+   localStorage[key]=JSON.stringify([secret,...orders().filter(s=>s!==secret)].slice(0,20))
    try{
     const o=await post('order',{...payload,secret})
     localStorage[key]=JSON.stringify([secret,...orders().filter(s=>s!==secret)].slice(0,20))
     requestKey=null;order={};size=0;render();receipt(secret,o)
-   }catch(e){error(e);submit.disabled=false}
+   }catch(e){error(e);submit.disabled=false;close.disabled=false}finally{box.removeEventListener('cancel',hold)}
   }
  }
  async function recent(){
