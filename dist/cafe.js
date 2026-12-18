@@ -64,26 +64,34 @@ const Cafe=(()=>{
   panel('My orders',orders().length?'Checking orders…':'Orders placed here will appear on this device.')
   const results=await Promise.all(orders().map(secret=>post('track',{secret}).catch(()=>null)))
   if(!box.open||!$('#issue'))return
-  panel('My orders',results.map((o,i)=>o?`<button class="ticket" onclick="Cafe.track(${i})">#${o.id.slice(-6)} · ${o.kind} · ${o.state}<small>${new Date(o.time).toLocaleString()} · ${cash(o.food+(o.fee||0))}</small></button>`:'<small>Order unavailable</small>').join('')||'No orders on this device yet.')
+  panel('My orders',results.map((o,i)=>o?`<button class="ticket" onclick="Cafe.track(${i})">#${esc(o.order_number||o.id.slice(-6).toUpperCase())} · ${esc(o.kind)} · ${esc(o.state)}<small>${new Date(o.time).toLocaleString()} · ${cash(o.food+(o.fee||0))}</small></button>`:'<small>Order unavailable</small>').join('')||'No orders on this device yet.')
  }
  async function track(i){const secret=orders()[i];try{receipt(secret,await post('track',{secret}))}catch(e){error(e)}}
  function receipt(secret,o){
   current={secret,o}
   const dead=o.state==='Cancelled',quote=o.state==='Quoted',done=o.state==='Completed'
   const submitted=o.history.some(h=>h.state==='Payment submitted')
-  panel('Order #'+o.id.slice(-6),`<strong class="status">${o.kind} · ${o.state}</strong>
-  ${o.items.map(a=>`<div class="cost"><span>${a.key.includes(':')?'↳ ':''}${a.n} × ${esc(a.dish)}</span><b>${cash(a.n*a.price)}</b></div>`).join('')}
-  ${o.kind==='Delivery'?'<div class="cost">Delivery <b>'+(o.fee===null?'Awaiting quote':cash(o.fee))+'</b></div>':''}
-  <div class="cost"><b>${o.fee===null?'Food subtotal':'Total'}</b><b>${cash(o.food+(o.fee||0))}</b></div>
-  ${dead?(o.refunded?'Refund recorded':o.paid?'Refund pending':''):quote?'<button class="red" onclick="Cafe.act(\'accept\')">Accept delivery total</button>':o.paid?'<b>Payment confirmed ✓</b>':o.fee===null?'Check back here to accept the delivery fee.':o.method==='M-PESA'?submitted?'Awaiting payment verification':`<p>${esc(config.mpesa)}</p><input id="ref" placeholder="M-PESA transaction code" maxlength="24"><button class="red" onclick="Cafe.act('reference')">Submit reference</button>`:'Pay in person · Payment pending'}
-  ${!o.paid&&(quote||o.state==='Received')?'<button onclick="Cafe.act(\'decline\')">Cancel order</button>':''}
-  <small>${o.history.map(h=>new Date(h.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'　'+h.state).join('<br>')}</small>
-  ${o.handoff?'<button class="edit" id="afterMeal">How was your '+(o.kind==='Delivery'?'delivery':o.kind==='Pickup'?'pickup':'meal')+'? →</button>':''}<button onclick="box.close()">Continue browsing</button><small id="sync"></small>`)
+  const number=esc(o.order_number||o.id.slice(-6).toUpperCase())
+  const delivery=o.kind==='Delivery',handoff=delivery?'Delivered':o.kind==='Pickup'?'Picked up':'Served'
+  const steps=delivery?['Received','Accepted','Preparing','Ready','Out for delivery',handoff]:['Received','Preparing','Ready',handoff]
+  const stage=done?steps.length-1:o.state==='Quoted'?0:Math.max(0,steps.indexOf(o.state))
+  const message=dead?'Order cancelled':done||o.handoff?'Thank you for choosing us!':quote?'Your delivery quote is ready':o.state==='Received'?delivery?'We’re arranging your delivery':'Your order is in!':o.state==='Preparing'?'Something delicious is cooking':o.state==='Ready'?'Your meal is ready':o.state==='Out for delivery'?'Your meal is on its way':'Your order is confirmed'
+  const detail=dead?'See your payment status below.':quote?'Review and accept the total to continue.':delivery&&o.fee===null?'Our team will confirm the delivery fee shortly.':o.handoff?'We hope you enjoyed every bite.':'Follow your order here as it progresses.'
+  panel('Your order',`<section class="order-receipt">
+   <header class="receipt-hero"><span class="receipt-brand">ENJOY CAFÉ · ${esc(branch.name)}</span><span class="receipt-symbol" aria-hidden="true">${dead?'×':'✓'}</span><h2>${message}</h2><p>${detail}</p><strong class="receipt-number">#${number}</strong><small>${esc(o.kind)} · ${new Date(o.time||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</small></header>
+   ${dead?'':`<section class="receipt-card"><div class="receipt-heading">Order progress <span>${esc(o.state)}</span></div><ol class="receipt-steps">${steps.map((step,i)=>`<li class="${i<stage?'past':i===stage?'active':''}" ${i===stage?'aria-current="step"':''}><i>${i<stage?'✓':i+1}</i><span>${step==='Accepted'?'Confirmed':step==='Out for delivery'?'On the way':step}</span></li>`).join('')}</ol>${o.due&&o.state==='Preparing'?`<small>Estimated ready time: ${new Date(o.due).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</small>`:''}</section>`}
+   <section class="receipt-card"><div class="receipt-heading">Your delicious choices</div>${o.items.map(a=>{const dish=get(Number(a.key.split(':').pop().split('-')[0]));return `<div class="receipt-item">${dish?`<img src="${esc(dish.f)}" alt="" loading="lazy">`:''}<div><strong>${esc(a.dish)}</strong><small>${a.key.includes(':')?'Pairing · ':''}Qty ${a.n}</small></div><b>${cash(a.n*a.price)}</b></div>`}).join('')}
+   <div class="cost">Food subtotal <b>${cash(o.food)}</b></div>${delivery?`<div class="cost">Delivery <b>${o.fee===null?'Awaiting quote':cash(o.fee)}</b></div>`:''}<div class="receipt-total cost"><b>${o.fee===null?'Current subtotal':'Total'}</b><b>${cash(o.food+(o.fee||0))}</b></div>
+   <small>${dead?(o.refunded?'Refund recorded':o.paid?'Refund pending':'Cancelled · Unpaid'):o.paid?'Payment confirmed ✓':submitted?'Awaiting payment verification':esc(o.method||'Pay in person')+' · Unpaid'}</small></section>
+   ${!dead&&quote?'<button class="red" onclick="Cafe.act(\'accept\')">Accept delivery total</button>':!dead&&!o.paid&&o.fee!==null&&o.method==='M-PESA'&&!submitted?`<section class="receipt-card"><p>${esc(config.mpesa||'')}</p><input id="ref" placeholder="M-PESA transaction code" maxlength="24"><button class="red" onclick="Cafe.act('reference')">Submit reference</button></section>`:''}
+   ${o.handoff?'<button class="edit" id="afterMeal">How was your '+(delivery?'delivery':o.kind==='Pickup'?'pickup':'meal')+'? →</button>':''}
+   <details class="receipt-history"><summary>Order activity</summary>${o.history.map(h=>`<div class="cost"><small>${new Date(h.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</small><small>${esc(h.state)}</small></div>`).join('')}</details>
+   <button class="red receipt-continue" onclick="box.close()">Continue exploring the menu</button>${!o.paid&&(quote||o.state==='Received')?'<button class="receipt-cancel" onclick="Cafe.act(\'decline\')">Cancel order</button>':''}<small class="receipt-sync" id="sync">${dead||done?'Order history':'Live order updates'}</small></section>`)
   async function tick(){
    if(!box.open||!$('#sync')||current.o!==o)return
    try{const next=await post('track',{secret})
     if(!box.open||!$('#sync')||current.o!==o)return
-    if(next.history.length!==o.history.length)return receipt(secret,next)
+    if(next.history.length!==o.history.length){const scroll=box.scrollTop;receipt(secret,next);box.scrollTop=scroll;return}
     $('#sync').textContent='Up to date'
    }catch{if($('#sync'))$('#sync').textContent='Reconnecting…'}
    poll=setTimeout(tick,6000)
